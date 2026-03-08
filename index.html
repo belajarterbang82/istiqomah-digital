@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description"
+    content="Istiqomah Digital - Platform Masjid Modern Al-Istiqomah Serpong. Absensi QR, Jadwal Sholat, Zakat Digital, Mode Anak, AI Statistik.">
+  <meta name="theme-color" content="#1a5c3a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Istiqomah Digital">
+  <title>ISTIQOMAH DIGITAL 🕌 | Smart Mosque Platform</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/bot.css">
+</head>
+
+<body>
+
+  <!-- ==================== AUTHENTICATION OVERLAY ==================== -->
+  <div id="authWrapper" class="auth-overlay active">
+    <div class="auth-box" id="authBox">
+      <div class="auth-header-modern">
+        <div class="auth-logo-wrapper">
+          <img src="img/logo.png" alt="Logo Istiqomah" class="auth-logo-modern">
+        </div>
+        <div class="auth-salam-arabic" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</div>
+        <h2 class="auth-title-modern">Istiqomah Digital</h2>
+        <div class="auth-tagline">“Membangun Dunia Digital dengan Prinsip Istiqomah.”</div>
+        <div class="auth-address-modern">
+          <i class="fas fa-map-marker-alt"></i>
+          Jalan HML Abdul Syukur Rawabuntu Tangerang Selatan.
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabJamaah" onclick="setLoginMode('jamaah')">👤 Jamaah</div>
+        <div class="auth-tab" id="tabAdmin" onclick="setLoginMode('admin')">🛡️ Admin</div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="contoh@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••">
+        </div>
+        <div style="text-align:right;margin-bottom:14px">
+          <button class="btn-link" onclick="switchAuth('forgot')">Lupa Password?</button>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Masuk</button>
+        <button id="btnGoogleLogin" class="btn btn-outline btn-full" onclick="doGoogleLogin()"
+          style="margin-top:10px; border-color:#db4437; color:#db4437;"><i class="fab fa-google"></i> Masuk dengan
+          Google</button>
+        <div id="textDaftarLogin" style="text-align:center;margin-top:16px;font-size:13px">
+          Belum punya akun? <button class="btn-link" onclick="switchAuth('register')" style="font-weight:800">Daftar
+            Sekarang</button>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" id="regFullName" class="form-input" placeholder="Nama Jamaah...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. WhatsApp</label>
+          <input type="text" id="regUserWA" class="form-input" placeholder="08xxxxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="regUserEmail" class="form-input" placeholder="contoh@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="regUserPassword" class="form-input" placeholder="•••••••• (minimal 6 karakter)">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doRegister()"><i class="fas fa-user-plus"></i> Daftar</button>
+        <button class="btn btn-outline btn-full" onclick="doGoogleLogin()"
+          style="margin-top:10px; border-color:#db4437; color:#db4437;"><i class="fab fa-google"></i> Daftar dengan
+          Google</button>
+        <div style="text-align:center;margin-top:16px;font-size:13px">
+          Sudah punya akun? <button class="btn-link" onclick="switchAuth('login')"
+            style="font-weight:800">Masuk</button>
+        </div>
+      </div>
+
+      <!-- Forgot Password Form -->
+      <div id="forgotForm" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Email Terdaftar</label>
+          <input type="email" id="forgotEmail" class="form-input" placeholder="Email Anda...">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doResetPassword()"><i class="fas fa-key"></i> Reset
+          Password</button>
+        <div style="text-align:center;margin-top:16px;font-size:13px">
+          <button class="btn-link" onclick="switchAuth('login')" style="font-weight:800">Kembali ke Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand islamic-pattern">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div
+          style="width:44px;height:44px;background:var(--gold);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">
+          🕌</div>
+        <div>
+          <div class="brand-logo">ISTIQOMAH</div>
+          <div class="brand-sub">DIGITAL</div>
+        </div>
+      </div>
+      <div class="brand-masjid">📍 Masjid Al-Istiqomah · Serpong</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Utama</div>
+      <button class="nav-item active role-all" onclick="showPage('dashboard')"><i class="fas fa-tachometer-alt"></i>
+        Dashboard</button>
+      <button class="nav-item role-all" onclick="showPage('jadwal-sholat')"><i class="fas fa-clock"></i> Jadwal
+        Sholat</button>
+      <button class="nav-item role-all" onclick="showPage('sholat-jumat')"><i class="fas fa-calendar-day"></i> Jadwal
+        Jum'at</button>
+      <button class="nav-item role-all" onclick="showPage('scan')"><i class="fas fa-qrcode"></i> Scan Absensi <span
+          class="nav-badge">QR</span></button>
+      <button class="nav-item role-all" onclick="showPage('member-card')"><i class="fas fa-id-card"></i> Kartu
+        Anggota</button>
+      <button class="nav-item role-all" onclick="showPage('riwayat')"><i class="fas fa-history"></i> Riwayat
+        Absensi</button>
+      <div class="nav-section-title">Keuangan</div>
+      <button class="nav-item role-all" onclick="showPage('zakat')"><i class="fas fa-hand-holding-heart"></i> Zakat
+        Digital</button>
+      <button class="nav-item role-all" onclick="showPage('donasi')"><i class="fas fa-donate"></i> Infaq &
+        Donasi</button>
+      <button class="nav-item role-admin" onclick="showPage('kas')" style="display:none"><i class="fas fa-wallet"></i>
+        Kas Masjid</button>
+      <div class="nav-section-title">Jamaah</div>
+      <button class="nav-item role-all" onclick="showPage('komunitas')"><i class="fas fa-users"></i> Komunitas</button>
+      <button class="nav-item role-all" onclick="showPage('kegiatan')"><i class="fas fa-calendar-alt"></i>
+        Kegiatan</button>
+      <button class="nav-item role-all" onclick="showPage('pengumuman')"><i class="fas fa-bullhorn"></i>
+        Pengumuman</button>
+      <div class="nav-section-title">Konten Islam</div>
+      <button class="nav-item role-all" onclick="showPage('mode-anak')"><i class="fas fa-child"></i> Mode Anak <span
+          class="nav-badge" style="background:#f59e0b;color:#1a2e00">Kids</span></button>
+      <button class="nav-item role-all" onclick="showPage('quran')"><i class="fas fa-book-open"></i> Al-Qur'an 114
+        Surah</button>
+      <button class="nav-item role-all" onclick="showPage('doa')"><i class="fas fa-pray"></i> Doa Harian</button>
+      <button class="nav-item role-all" onclick="showPage('hadits')"><i class="fas fa-feather-alt"></i> Hadits
+        Pilihan</button>
+      <button class="nav-item role-all" onclick="showPage('sahabat')"><i class="fas fa-star"></i> Sahabat Nabi</button>
+      <div class="nav-section-title role-admin" style="display:none">Analitik & Admin</div>
+      <button class="nav-item role-admin" onclick="showPage('statistik')" style="display:none"><i
+          class="fas fa-chart-line"></i> AI Statistik</button>
+      <button class="nav-item role-admin" onclick="showPage('prediksi')" style="display:none"><i
+          class="fas fa-brain"></i> AI Prediksi</button>
+      <button class="nav-item role-admin" onclick="showPage('admin')" style="display:none"><i
+          class="fas fa-shield-alt"></i> Admin Panel <span class="nav-badge"
+          style="background:#ef4444">Admin</span></button>
+      <div class="nav-section-title"
+        style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px">Akun</div>
+      <button class="nav-item role-all" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+    </nav>
+    <div style="padding:12px 20px;border-top:1px solid rgba(255,255,255,0.08)">
+      <div style="font-size:10px;color:rgba(255,255,255,0.3);text-align:center">ISTIQOMAH DIGITAL v2.0<br><span
+          style="color:var(--gold)" id="userRoleBadge">● Jama'ah</span></div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ==================== TOPBAR ==================== -->
+  <header class="topbar">
+    <button class="topbar-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div style="flex:1;min-width:0">
+      <div id="headerTitle"
+        style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Dashboard</div>
+      <div id="headerSub" style="font-size:10px;color:var(--text-muted)">Ringkasan & Statistik</div>
+    </div>
+    <!-- Prayer Bar -->
+    <div class="prayer-bar" id="prayerBarStrip">
+      <div class="prayer-item" id="pb-subuh"><span class="pn">SUBUH</span><span class="pt" id="t-subuh">--:--</span>
+      </div>
+      <div class="prayer-item" id="pb-dzuhur"><span class="pn">DZUHUR</span><span class="pt" id="t-dzuhur">--:--</span>
+      </div>
+      <div class="prayer-item" id="pb-ashar"><span class="pn">ASHAR</span><span class="pt" id="t-ashar">--:--</span>
+      </div>
+      <div class="prayer-item" id="pb-maghrib"><span class="pn">MAGHRIB</span><span class="pt"
+          id="t-maghrib">--:--</span></div>
+      <div class="prayer-item" id="pb-isya"><span class="pn">ISYA</span><span class="pt" id="t-isya">--:--</span></div>
+    </div>
+    <!-- Hijri -->
+    <div class="hijri-widget" id="hijriDateBar" style="display:none">--H</div>
+    <!-- Clock -->
+    <div class="clock-badge" id="liveClock">--:--:--</div>
+    <!-- Theme toggle -->
+    <button class="topbar-btn" onclick="toggleTheme()" title="Toggle Tema">
+      <i id="themeIcon" class="fas fa-moon"></i>
+    </button>
+  </header>
+
+  <!-- Running Text -->
+  <div class="running-text-wrap">
+    <div class="running-text-inner" id="runningText">
+      🕌 Selamat datang di Istiqomah Digital — Platform Masjid Modern Al-Istiqomah Serpong &nbsp;&nbsp;&nbsp;
+      🌙 "Innama al-a'malu bin-niyyat" — Sesungguhnya amalan tergantung pada niatnya (HR. Bukhari) &nbsp;&nbsp;&nbsp;
+      📲 Scan QR Code Anda untuk absensi sholat berjamaah &nbsp;&nbsp;&nbsp;
+      💰 Infaq & Zakat secara digital, mudah dan tercatat &nbsp;&nbsp;&nbsp;
+      👶 Mode Anak: Belajar Islam dengan cara yang menyenangkan
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-content">
+
+    <!-- ======== PAGE: DASHBOARD ======== -->
+    <section class="page-content active" id="page-dashboard">
+      <!-- Banner Utama -->
+      <div class="dashboard-banner">
+        <div class="banner-title">🕌 MASJID AL-ISTIQOMAH SERPONG</div>
+        <div class="banner-masjid">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <div class="banner-date" id="bannerDate">Loading...</div>
+        <div style="font-size:12px;opacity:0.7;margin-bottom:12px" id="bannerHijri">--H</div>
+        <div class="next-prayer-indicator">
+          <span>⏳</span>
+          <span class="label">Sholat berikutnya:</span>
+          <span class="value" id="nextPrayerName">---</span>
+          <span class="value" id="nextPrayerTime">--:--</span>
+        </div>
+        <div class="prayer-times-strip">
+          <div class="prayer-time-pill"><span class="name">Subuh</span><span class="time" id="dash-subuh">--:--</span>
+          </div>
+          <div class="prayer-time-pill"><span class="name">Dzuhur</span><span class="time" id="dash-dzuhur">--:--</span>
+          </div>
+          <div class="prayer-time-pill"><span class="name">Ashar</span><span class="time" id="dash-ashar">--:--</span>
+          </div>
+          <div class="prayer-time-pill"><span class="name">Maghrib</span><span class="time"
+              id="dash-maghrib">--:--</span></div>
+          <div class="prayer-time-pill"><span class="name">Isya</span><span class="time" id="dash-isya">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stat-grid" style="margin-bottom:20px">
+        <div class="stat-card green"><span class="stat-icon">👥</span>
+          <div class="stat-value" id="statJamaah">--</div>
+          <div class="stat-label">Total Jamaah</div>
+          <div class="stat-change up">↑ +3 bulan ini</div>
+        </div>
+        <div class="stat-card gold"><span class="stat-icon">🤲</span>
+          <div class="stat-value" id="statZakat">--</div>
+          <div class="stat-label">Total Zakat</div>
+        </div>
+        <div class="stat-card blue"><span class="stat-icon">💖</span>
+          <div class="stat-value" id="statDonasi">--</div>
+          <div class="stat-label">Total Donasi</div>
+        </div>
+        <div class="stat-card purple"><span class="stat-icon">💰</span>
+          <div class="stat-value" id="statKas">--</div>
+          <div class="stat-label">Saldo Kas</div>
+        </div>
+        <div class="stat-card orange"><span class="stat-icon">✅</span>
+          <div class="stat-value" id="statAbsensi">--</div>
+          <div class="stat-label">Total Absensi</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📈</div> Tren Kehadiran 7 Hari
+          </div>
+          <div class="chart-wrap"><canvas id="attendanceChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">💰</div> Keuangan 4 Bulan
+          </div>
+          <div class="chart-wrap"><canvas id="financeChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="grid-3" style="margin-bottom:20px">
+        <!-- Top Jamaah -->
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">🏆</div> Top Jamaah Aktif
+          </div>
+          <div id="topJamaah"></div>
+        </div>
+        <!-- Kegiatan -->
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📅</div> Kegiatan Mendatang
+          </div>
+          <div id="kegiatanDash"></div>
+        </div>
+        <!-- Pengumuman -->
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📢</div> Pengumuman Terkini
+          </div>
+          <div id="pengumumanDash"></div>
+        </div>
+      </div>
+
+      <!-- Recent Attendance -->
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">🕌</div> Absensi Terbaru
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jamaah</th>
+                <th>Sholat</th>
+                <th>Waktu</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentAttendance"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: JADWAL SHOLAT ======== -->
+    <section class="page-content" id="page-jadwal-sholat">
+      <div class="page-header">
+        <h2>🕌 Jadwal Sholat</h2>
+        <span id="jadwalDate" style="font-size:12px;color:var(--text-muted)"></span>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">🕌</div> Waktu Sholat Hari Ini
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px">📍 Masjid Al-Istiqomah · Serpong,
+            Kemenag RI Method</div>
+          <div id="prayerDetailList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📊</div> Perbandingan 7 Hari (Subuh & Maghrib)
+          </div>
+          <div class="chart-wrap"><canvas id="weeklyPrayerChart"></canvas></div>
+          <div
+            style="margin-top:14px;padding:14px;background:var(--primary-ultra);border-radius:12px;border-left:3px solid var(--primary)">
+            <div style="font-size:11px;font-weight:800;color:var(--primary);margin-bottom:4px">💡 INFO GEOFENCE</div>
+            <div style="font-size:12px;color:var(--text-muted)">Absensi otomatis terdeteksi dalam radius 50m dari Masjid
+              Al-Istiqomah.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">📜</div> Adab & Sunnah Sholat Berjamaah
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">
+          <div style="padding:14px;background:var(--bg3);border-radius:12px">
+            <div style="font-size:18px;margin-bottom:6px">🧴</div>
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">Berwudhu Sempurna</div>
+            <div style="font-size:12px;color:var(--text-muted)">Bersuci sebelum sholat merupakan syarat sahnya sholat
+            </div>
+          </div>
+          <div style="padding:14px;background:var(--bg3);border-radius:12px">
+            <div style="font-size:18px;margin-bottom:6px">👕</div>
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">Pakaian Bersih & Menutup Aurat</div>
+            <div style="font-size:12px;color:var(--text-muted)">Berpakaian terbaik saat menghadap Allah SWT</div>
+          </div>
+          <div style="padding:14px;background:var(--bg3);border-radius:12px">
+            <div style="font-size:18px;margin-bottom:6px">⏰</div>
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">Datang Lebih Awal</div>
+            <div style="font-size:12px;color:var(--text-muted)">Sunnah datang sebelum iqamah dikumandangkan</div>
+          </div>
+          <div style="padding:14px;background:var(--bg3);border-radius:12px">
+            <div style="font-size:18px;margin-bottom:6px">📵</div>
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">Matikan Ponsel</div>
+            <div style="font-size:12px;color:var(--text-muted)">Jaga kekhusyukan sholat bersama</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: SHOLAT JUMAT ======== -->
+    <section class="page-content" id="page-sholat-jumat">
+      <div class="page-header">
+        <h2>🕌 Jadwal Sholat Jum'at</h2>
+      </div>
+      <div class="grid-2">
+        <!-- Jum'at Minggu Ini -->
+        <div class="card" style="border: 2px solid var(--primary); background: var(--primary-ultra);">
+          <div style="font-size:16px;font-weight:900;margin-bottom:16px;color:var(--primary)">
+            Juma't Minggu ini , Tanggal <span id="jumatIniTanggal">--</span> :
+          </div>
+          <div style="margin-bottom:8px;font-size:15px;color:var(--text)">
+            <strong>Imam dan Khatib : </strong><span id="jumatIniKhatib">Ust. ---</span>
+          </div>
+          <div style="font-size:15px;color:var(--text)">
+            <strong>Bilal : </strong><span id="jumatIniBilal">Ust. ---</span>
+          </div>
+        </div>
+
+        <!-- Jum'at Minggu Depan -->
+        <div class="card">
+          <div style="font-size:16px;font-weight:900;margin-bottom:16px;color:var(--text)">
+            Jumat Minggu Depan, Tanggal <span id="jumatDepanTanggal">--</span> :
+          </div>
+          <div style="margin-bottom:8px;font-size:15px;color:var(--text)">
+            <strong>Imam dan Khatib : </strong><span id="jumatDepanKhatib">Ust. ---</span>
+          </div>
+          <div style="font-size:15px;color:var(--text)">
+            <strong>Bilal : </strong><span id="jumatDepanBilal">Ust. ---</span>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px; background:var(--bg3);">
+        <div class="card-title">
+          <div class="icon">💡</div> Keutamaan Sholat Jum'at
+        </div>
+        <div style="font-size:14px; line-height:1.6; color:var(--text)">
+          "Wahai orang-orang yang beriman! Apabila telah diseru untuk melaksanakan sholat pada hari Jum'at, maka
+          segeralah kamu mengingat Allah dan tinggalkanlah jual beli. Yang demikian itu lebih baik bagimu jika kamu
+          mengetahui." (QS. Al-Jumu'ah: 9).
+          <br><br>
+          Disunnahkan untuk mandi, memakai pakaian yang paling bagus, memakai wewangian, dan datang lebih awal ke
+          masjid.
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: SCAN ======== -->
+    <section class="page-content" id="page-scan">
+      <div class="grid-2">
+        <!-- QR Scanner -->
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📷</div> Scanner QR Absensi
+          </div>
+          <div class="scan-status-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <div>
+                <div style="font-size:11px;opacity:0.8;font-weight:700;margin-bottom:2px">SHOLAT TERDETEKSI</div>
+                <div style="font-size:20px;font-weight:900" id="detectedSholat">---</div>
+              </div>
+              <div>
+                <div style="font-size:11px;opacity:0.8;font-weight:700;margin-bottom:2px">WAKTU SCAN</div>
+                <div style="font-size:13px;font-weight:700" id="scanTime">--:--</div>
+              </div>
+              <div id="geofenceInfo" style="font-size:12px">⏳ Cek lokasi...</div>
+            </div>
+          </div>
+          <div class="qr-reader-box" style="margin-bottom:14px">
+            <div id="qr-reader" style="width:100%"></div>
+            <div id="scanPlaceholder" style="padding:40px;text-align:center;color:var(--text-muted)">
+              <div style="font-size:48px;margin-bottom:12px">📷</div>
+              <div style="font-weight:700;font-size:14px">Klik "Mulai Scan" untuk mengaktifkan kamera</div>
+              <div style="font-size:12px;margin-top:6px">Pastikan QR Code jamaah terlihat jelas</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button id="btnStartScan" class="btn btn-primary btn-full" onclick="startScanner()"><i
+                class="fas fa-camera"></i> Mulai Scan</button>
+            <button id="btnStopScan" class="btn btn-danger btn-full" onclick="stopScanner()" style="display:none"><i
+                class="fas fa-stop"></i> Hentikan</button>
+          </div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+            <div class="section-label">Input Manual (Admin)</div>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="manualUID" class="form-input" placeholder="Masukkan UID atau Nomor Anggota..."
+                style="flex:1">
+              <button class="btn btn-primary" onclick="manualAbsensi()"><i class="fas fa-check"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Generator + Recent -->
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">
+              <div class="icon">🔮</div> Generate QR Sholat
+            </div>
+            <div class="form-group">
+              <label class="form-label">Waktu Sholat</label>
+              <select id="qrSholat" class="form-select">
+                <option>Subuh</option>
+                <option>Dzuhur</option>
+                <option>Ashar</option>
+                <option>Maghrib</option>
+                <option>Isya</option>
+              </select>
+            </div>
+            <div id="qrOutput"
+              style="display:flex;flex-direction:column;align-items:center;margin-bottom:12px;min-height:60px"></div>
+            <div id="qrInfo" style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:12px"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="genQR()"><i class="fas fa-qrcode"></i> Generate QR</button>
+              <button class="btn btn-outline" onclick="downloadQR()"><i class="fas fa-download"></i> Download</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <div class="icon">⏱️</div> Scan Terakhir
+            </div>
+            <div id="recentScanList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: MEMBER CARD ======== -->
+    <section class="page-content" id="page-member-card">
+      <div class="grid-2">
+        <!-- Search & List -->
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">🔍</div> Cari Jamaah
+          </div>
+          <input type="text" class="form-input" placeholder="Nama atau nomor anggota..."
+            oninput="renderMemberSearch(this.value)" style="margin-bottom:14px">
+          <div id="memberSearchList"></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-top:4px">
+            <div class="icon">➕</div> Daftar Jamaah Baru
+          </div>
+          <div class="form-group"><label class="form-label">Nama Lengkap *</label><input type="text" id="regNama"
+              class="form-input" placeholder="Nama lengkap..."></div>
+          <div class="form-group"><label class="form-label">Nomor HP (WhatsApp) *</label><input type="text" id="regHp"
+              class="form-input" placeholder="628xxxxxxxxxx"></div>
+          <div class="form-group"><label class="form-label">Alamat</label><input type="text" id="regAlamat"
+              class="form-input" placeholder="Kelurahan / Kecamatan..."></div>
+          <button class="btn btn-primary btn-full" onclick="daftarJamaah()"><i class="fas fa-user-plus"></i> Daftarkan
+            Jamaah</button>
+        </div>
+
+        <!-- Preview Card -->
+        <div>
+          <div class="member-card-visual" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+              <div>
+                <div style="font-size:9px;letter-spacing:3px;opacity:0.7;font-weight:700">KARTU ANGGOTA</div>
+                <div style="font-size:11px;font-weight:800;color:var(--gold)">MASJID AL-ISTIQOMAH</div>
+              </div>
+              <div style="font-size:28px">🕌</div>
+            </div>
+            <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px">
+              <div
+                style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;border:2px solid rgba(201,162,39,0.4);flex-shrink:0"
+                id="cardInisial">A</div>
+              <div>
+                <div style="font-size:18px;font-weight:900" id="cardNama">Nama Jamaah</div>
+                <div style="font-size:11px;opacity:0.75">Bergabung <span id="cardBergabung">2024</span></div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end">
+              <div>
+                <div style="font-size:10px;opacity:0.7;margin-bottom:2px">NOMOR ANGGOTA</div>
+                <div style="font-family:monospace;font-size:15px;font-weight:900;color:var(--gold)" id="cardNomor">
+                  ID-0001</div>
+                <div style="font-size:10px;opacity:0.7;margin-top:6px">KEHADIRAN</div>
+                <div style="font-size:20px;font-weight:900" id="cardKehadiran">0</div>
+              </div>
+              <div id="cardQR" style="background:white;padding:6px;border-radius:8px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: RIWAYAT ======== -->
+    <section class="page-content" id="page-riwayat">
+      <div class="page-header">
+        <h2>📋 Riwayat Absensi</h2>
+        <button class="btn btn-primary btn-sm" onclick="exportAbsensi()"><i class="fas fa-download"></i> Export
+          Excel</button>
+      </div>
+
+      <!-- Filter -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">
+          <div class="icon">🔍</div> Filter Absensi
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" id="filterNama" class="form-input" placeholder="Cari nama..."
+            style="flex:1;min-width:140px">
+          <input type="date" id="filterDate" class="form-input" style="flex:1;min-width:140px">
+          <select id="filterSholat" class="form-select" style="flex:1;min-width:140px">
+            <option value="">Semua Sholat</option>
+            <option>Subuh</option>
+            <option>Dzuhur</option>
+            <option>Ashar</option>
+            <option>Maghrib</option>
+            <option>Isya</option>
+          </select>
+          <button class="btn btn-primary" onclick="filterAbsensi()"><i class="fas fa-filter"></i> Filter</button>
+        </div>
+      </div>
+
+      <!-- Week Grid -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">
+          <div class="icon">📅</div> Grid Kehadiran Minggu Ini
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+        <div style="display:flex;gap:12px;margin-top:12px;font-size:11px">
+          <div style="display:flex;align-items:center;gap:5px">
+            <div style="width:16px;height:16px;border-radius:4px;background:rgba(26,92,58,0.15)"></div>
+            <span>Hadir</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px">
+            <div style="width:16px;height:16px;border-radius:4px;background:var(--bg3)"></div><span>Tidak Hadir</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">📊</div> Tabel Absensi
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jamaah</th>
+                <th>Sholat</th>
+                <th>Waktu</th>
+                <th>Tanggal</th>
+                <th>Metode</th>
+                <th>Lokasi</th>
+              </tr>
+            </thead>
+            <tbody id="absensiTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: ZAKAT ======== -->
+    <section class="page-content" id="page-zakat">
+      <div class="page-header">
+        <h2>🤲 Zakat Digital</h2>
+        <button class="btn btn-outline btn-sm" onclick="exportZakat()"><i class="fas fa-download"></i> Export</button>
+      </div>
+      <div class="grid-2">
+        <!-- Form Zakat -->
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">💚</div> Bayar Zakat
+          </div>
+          <!-- Pilih Jenis -->
+          <div class="form-group">
+            <label class="form-label">Jenis Zakat</label>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+              <div class="zakat-type-card active" onclick="selectZakatType(this,'fitrah')">
+                <div style="font-size:24px;margin-bottom:4px">🌾</div>
+                <div style="font-size:12px;font-weight:700">Fitrah</div>
+              </div>
+              <div class="zakat-type-card" onclick="selectZakatType(this,'maal')">
+                <div style="font-size:24px;margin-bottom:4px">💰</div>
+                <div style="font-size:12px;font-weight:700">Maal</div>
+              </div>
+              <div class="zakat-type-card" onclick="selectZakatType(this,'penghasilan')">
+                <div style="font-size:24px;margin-bottom:4px">💼</div>
+                <div style="font-size:12px;font-weight:700">Penghasilan</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Nama Muzakki *</label><input type="text" id="zakatNama"
+              class="form-input" placeholder="Nama lengkap..."></div>
+          <div class="form-group"><label class="form-label">Nomor HP (WA notifikasi)</label><input type="text"
+              id="zakatHp" class="form-input" placeholder="628xxxxxxxxxx"></div>
+          <div id="zakatJiwaRow" class="form-group"><label class="form-label">Jumlah Jiwa</label><input type="number"
+              id="zakatJiwa" class="form-input" value="1" min="1" max="99" onchange="calcZakat()"></div>
+          <div id="zakatMaalRow" class="form-group" style="display:none"><label class="form-label">Total Harta /
+              Penghasilan (Rp)</label><input type="number" id="zakatMaal" class="form-input" placeholder="0"
+              oninput="calcZakat()"></div>
+          <!-- Info Baznas -->
+          <div
+            style="margin-bottom:14px;padding:12px;background:var(--bg3);border-radius:12px;border-left:4px solid var(--primary);font-size:12px;line-height:1.6;color:var(--text)">
+            <strong>Info Zakat Fitrah 1447 H / 2026 M:</strong><br>
+            Berdasarkan hasil rapat tersebut, BAZNAS Kota Tangerang Selatan menetapkan nominal zakat fitrah Ramadan 1447
+            Hijriah/2026 Masehi sebesar 2,7 kg atau 3,5 liter beras atau dengan nominal Rp50.000 per jiwa. Penetapan ini
+            diharapkan dapat memudahkan masyarakat dalam menunaikan kewajiban zakat fitrah, sekaligus memastikan nilai
+            zakat yang terkumpul mampu memberikan manfaat maksimal bagi para mustahik.
+          </div>
+          <!-- Hasil Kalkulator -->
+          <div id="zakatCalcResult"
+            style="margin-bottom:14px;padding:16px;background:var(--primary-ultra);border-radius:12px;border:1px solid var(--border)">
+            <div style="font-size:13px;color:var(--text-muted)">💡 Kalkulator Zakat</div>
+            <div style="font-size:24px;font-weight:900;color:var(--primary)">Rp 50.000</div>
+          </div>
+          <div class="form-group"><label class="form-label">Jumlah Zakat (Rp)</label><input type="number"
+              id="zakatJumlah" class="form-input" placeholder="0"></div>
+          <div class="form-group"><label class="form-label">Catatan</label><input type="text" id="zakatCatatan"
+              class="form-input" placeholder="Opsional..."></div>
+          <button class="btn btn-primary btn-full" onclick="submitZakat()"><i class="fas fa-hand-holding-heart"></i>
+            Catat Zakat</button>
+        </div>
+
+        <!-- History & Chart -->
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">
+              <div class="icon">📊</div> Distribusi Zakat
+            </div>
+            <div class="chart-wrap-sm"><canvas id="zakatChart"></canvas></div>
+            <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+              <div style="flex:1;text-align:center;padding:10px;background:var(--bg3);border-radius:10px">
+                <div style="font-weight:900;font-size:18px;color:var(--primary)" id="zakatTotalStat">--</div>
+                <div style="font-size:10px;color:var(--text-muted)">Total Terkumpul</div>
+              </div>
+              <div style="flex:1;text-align:center;padding:10px;background:var(--bg3);border-radius:10px">
+                <div style="font-weight:900;font-size:18px;color:var(--primary)" id="zakatCountStat">--</div>
+                <div style="font-size:10px;color:var(--text-muted)">Muzakki</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <div class="icon">📋</div> Riwayat Zakat
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Muzakki</th>
+                    <th>Jenis</th>
+                    <th>Jumlah</th>
+                    <th>Tanggal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="zakatHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: DONASI ======== -->
+    <section class="page-content" id="page-donasi">
+      <div class="page-header">
+        <h2>💖 Infaq & Donasi</h2><button class="btn btn-outline btn-sm" onclick="exportDonasi()"><i
+            class="fas fa-download"></i> Export</button>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">💝</div> Donasi Sekarang
+          </div>
+          <div class="form-group">
+            <label class="form-label">Program Donasi</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="donasi-program-card active" onclick="selectDonasiProgram(this,'Pembangunan Masjid')">
+                <div style="font-size:20px">🕌</div>
+                <div style="font-size:11px;font-weight:700;margin-top:4px">Pembangunan</div>
+              </div>
+              <div class="donasi-program-card" onclick="selectDonasiProgram(this,'Beasiswa Santri')">
+                <div style="font-size:20px">📚</div>
+                <div style="font-size:11px;font-weight:700;margin-top:4px">Beasiswa Santri</div>
+              </div>
+              <div class="donasi-program-card" onclick="selectDonasiProgram(this,'Perawatan Masjid')">
+                <div style="font-size:20px">🔧</div>
+                <div style="font-size:11px;font-weight:700;margin-top:4px">Perawatan</div>
+              </div>
+              <div class="donasi-program-card" onclick="selectDonasiProgram(this,'Operasional')">
+                <div style="font-size:20px">⚡</div>
+                <div style="font-size:11px;font-weight:700;margin-top:4px">Operasional</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Nama Donatur (boleh anonim)</label><input type="text"
+              id="donasiNama" class="form-input" placeholder="Nama atau Hamba Allah..."></div>
+          <div class="form-group"><label class="form-label">Nomor HP (WA notifikasi)</label><input type="text"
+              id="donasiHp" class="form-input" placeholder="628xxxxxxxxxx (opsional)"></div>
+          <div class="form-group">
+            <label class="form-label">Jumlah Donasi (Rp)</label>
+            <input type="number" id="donasiJumlah" class="form-input" placeholder="0">
+            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+              <button class="btn btn-outline btn-sm" onclick="setDonasiAmt(50000)">Rp50RB</button>
+              <button class="btn btn-outline btn-sm" onclick="setDonasiAmt(100000)">Rp100RB</button>
+              <button class="btn btn-outline btn-sm" onclick="setDonasiAmt(200000)">Rp200RB</button>
+              <button class="btn btn-outline btn-sm" onclick="setDonasiAmt(500000)">Rp500RB</button>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Pesan / Doa</label><input type="text" id="donasiPesan"
+              class="form-input" placeholder="Semoga berkah... (opsional)"></div>
+          <button class="btn btn-primary btn-full" onclick="submitDonasi()"><i class="fas fa-donate"></i> Kirim
+            Donasi</button>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">
+              <div class="icon">📊</div> Donasi per Program
+            </div>
+            <div class="chart-wrap"><canvas id="donasiChart"></canvas></div>
+            <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+              <div style="flex:1;text-align:center;padding:10px;background:var(--bg3);border-radius:10px">
+                <div style="font-weight:900;font-size:18px;color:var(--primary)" id="donasiTotalStat">--</div>
+                <div style="font-size:10px;color:var(--text-muted)">Total Donasi</div>
+              </div>
+              <div style="flex:1;text-align:center;padding:10px;background:var(--bg3);border-radius:10px">
+                <div style="font-weight:900;font-size:18px;color:var(--primary)" id="donasiCountStat">--</div>
+                <div style="font-size:10px;color:var(--text-muted)">Donatur</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <div class="icon">📋</div> Riwayat Donasi
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Donatur</th>
+                    <th>Program</th>
+                    <th>Jumlah</th>
+                    <th>Waktu</th>
+                    <th>Pesan</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="donasiHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: KAS ======== -->
+    <section class="page-content" id="page-kas">
+      <div class="page-header">
+        <h2>💰 Kas Masjid</h2><button class="btn btn-outline btn-sm" onclick="exportKas()"><i
+            class="fas fa-download"></i> Export</button>
+      </div>
+
+      <!-- Saldo Cards -->
+      <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+        <div class="stat-card green"><span class="stat-icon">🏦</span>
+          <div class="stat-value" style="font-size:18px" id="kasSaldo">--</div>
+          <div class="stat-label">Saldo Bersih</div>
+        </div>
+        <div class="stat-card blue"><span class="stat-icon">📥</span>
+          <div class="stat-value" style="font-size:18px" id="kasMasuk">--</div>
+          <div class="stat-label">Total Pemasukan</div>
+        </div>
+        <div class="stat-card orange"><span class="stat-icon">📤</span>
+          <div class="stat-value" style="font-size:18px" id="kasKeluar">--</div>
+          <div class="stat-label">Total Pengeluaran</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">➕</div> Input Transaksi
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <button class="kas-tab-btn masuk active" onclick="switchKasMode('masuk',this)">📥 Pemasukan</button>
+            <button class="kas-tab-btn keluar" onclick="switchKasMode('keluar',this)">📤 Pengeluaran</button>
+          </div>
+          <div class="form-group"><label class="form-label">Tanggal</label><input type="date" id="kasDate"
+              class="form-input"></div>
+          <div class="form-group">
+            <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+              Kategori
+              <button class="btn-link" onclick="openKasKategoriModal()" style="font-size:11px"><i
+                  class="fas fa-edit"></i> Atur Kategori</button>
+            </label>
+            <select id="kasKategori" class="form-select">
+              <option>Infaq Jum'at</option>
+              <option>Donasi Umum</option>
+              <option>Zakat</option>
+              <option>Hibah</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Keterangan *</label><input type="text" id="kasKeterangan"
+              class="form-input" placeholder="Detail transaksi..."></div>
+          <div class="form-group"><label class="form-label">Jumlah (Rp) *</label><input type="number" id="kasJumlah"
+              class="form-input" placeholder="0"></div>
+          <button class="btn btn-primary btn-full" onclick="submitKas()"><i class="fas fa-save"></i> Simpan
+            Transaksi</button>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📊</div> Grafik Kas 4 Bulan
+          </div>
+          <div class="chart-wrap"><canvas id="kasChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">
+          <div class="icon">📋</div> Riwayat Transaksi
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Keterangan</th>
+                <th>Jenis</th>
+                <th>Jumlah</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="kasHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: KOMUNITAS ======== -->
+    <section class="page-content" id="page-komunitas">
+      <div class="page-header">
+        <h2>👥 Komunitas Jamaah</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📋</div> Daftar Jamaah (<span id="jumlahJamaahKom"></span>)
+          </div>
+          <input type="text" class="form-input" placeholder="Cari jamaah..." oninput="filterKomunitas(this.value)"
+            style="margin-bottom:12px">
+          <div id="komunitasList" style="max-height:480px;overflow-y:auto"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">💬</div> Forum Jamaah
+          </div>
+          <div id="forumList" style="max-height:360px;overflow-y:auto;margin-bottom:12px;padding:4px">
+            <div class="empty-state">
+              <div class="empty-icon">💬</div>
+              <p>Jadilah yang pertama memposting!</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="forumInput" class="form-input" placeholder="Tulis pesan atau informasi..."
+              style="flex:1">
+            <button class="btn btn-primary" onclick="postForum()"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: KEGIATAN ======== -->
+    <section class="page-content" id="page-kegiatan">
+      <div class="page-header">
+        <h2>📅 Jadwal Kegiatan</h2>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">
+              <div class="icon">➕</div> Tambah Kegiatan
+            </div>
+            <div class="form-group"><label class="form-label">Nama Kegiatan *</label><input type="text" id="kegNama"
+                class="form-input" placeholder="Nama kegiatan..."></div>
+            <div class="form-group"><label class="form-label">Waktu *</label><input type="datetime-local" id="kegWaktu"
+                class="form-input"></div>
+            <div class="form-group"><label class="form-label">Tempat</label><input type="text" id="kegTempat"
+                class="form-input" placeholder="Masjid Al-Istiqomah"></div>
+            <div class="form-group"><label class="form-label">Deskripsi</label><textarea id="kegDeskripsi"
+                class="form-textarea" placeholder="Deskripsi singkat..."></textarea></div>
+            <button class="btn btn-primary btn-full" onclick="tambahKegiatan()"><i class="fas fa-plus"></i> Tambah
+              Kegiatan</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📋</div> Daftar Kegiatan
+          </div>
+          <div id="kegiatanList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: PENGUMUMAN ======== -->
+    <section class="page-content" id="page-pengumuman">
+      <div class="page-header">
+        <h2>📢 Pengumuman</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">➕</div> Buat Pengumuman
+          </div>
+          <div class="form-group"><label class="form-label">Judul *</label><input type="text" id="pengJudul"
+              class="form-input" placeholder="Judul pengumuman..."></div>
+          <div class="form-group"><label class="form-label">Isi Pengumuman *</label><textarea id="pengIsi"
+              class="form-textarea" style="min-height:100px" placeholder="Detail pengumuman..."></textarea></div>
+          <div class="form-group"><label class="form-label">Prioritas</label>
+            <select id="pengPrioritas" class="form-select">
+              <option value="normal">Normal</option>
+              <option value="penting">⚡ Penting</option>
+              <option value="urgent">🚨 Urgent</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="tambahPengumuman()"><i class="fas fa-bullhorn"></i> Publish
+            Pengumuman</button>
+          <div class="divider"></div>
+          <div class="card-title">
+            <div class="icon">📱</div> Broadcast WhatsApp
+          </div>
+          <div class="form-group"><textarea id="waTarget" class="form-textarea" style="min-height:80px"
+              placeholder="Pesan broadcast ke semua jamaah..."></textarea></div>
+          <button class="btn btn-gold btn-full" onclick="broadcastWA()"><i class="fas fa-broadcast-tower"></i> Broadcast
+            ke Semua Jamaah</button>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📋</div> Daftar Pengumuman
+          </div>
+          <div id="pengumumanList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: MODE ANAK ======== -->
+    <section class="page-content" id="page-mode-anak">
+      <div class="kids-banner">
+        <div style="font-size:48px;margin-bottom:8px">🌟</div>
+        <div style="font-size:22px;font-weight:900;margin-bottom:4px">Selamat Datang, Adik-Adik!</div>
+        <div style="font-size:14px;opacity:0.9">Ayo belajar Islam dengan cara yang menyenangkan 🎉</div>
+      </div>
+      <div class="kids-menu-grid">
+        <div class="kids-menu-card" onclick="loadIqro(1)">
+          <span class="kids-menu-emoji">📖</span>
+          <div style="font-weight:800;font-size:13px">Belajar Iqro</div>
+          <div style="font-size:11px;color:var(--text-muted)">Huruf Hijaiyah</div>
+        </div>
+        <div class="kids-menu-card" onclick="loadJuzAmmaAnak()">
+          <span class="kids-menu-emoji">📗</span>
+          <div style="font-weight:800;font-size:13px">Juz Amma</div>
+          <div style="font-size:11px;color:var(--text-muted)">Surat Pendek</div>
+        </div>
+        <div class="kids-menu-card" onclick="loadDoaAnak()">
+          <span class="kids-menu-emoji">🤲</span>
+          <div style="font-weight:800;font-size:13px">Doa Sehari-hari</div>
+          <div style="font-size:11px;color:var(--text-muted)">Doa Harian</div>
+        </div>
+        <div class="kids-menu-card" onclick="loadQuizAnak()">
+          <span class="kids-menu-emoji">🎯</span>
+          <div style="font-weight:800;font-size:13px">Quiz Islam</div>
+          <div style="font-size:11px;color:var(--text-muted)">15 Soal Seru</div>
+        </div>
+        <div class="kids-menu-card" onclick="loadKisahNabi()">
+          <span class="kids-menu-emoji">🌙</span>
+          <div style="font-weight:800;font-size:13px">Kisah Nabi</div>
+          <div style="font-size:11px;color:var(--text-muted)">Cerita Teladan</div>
+        </div>
+        <div class="kids-menu-card" onclick="showPage('hadits')">
+          <span class="kids-menu-emoji">✨</span>
+          <div style="font-weight:800;font-size:13px">Hadits</div>
+          <div style="font-size:11px;color:var(--text-muted)">Sabda Nabi SAW</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: IQRO ======== -->
+    <section class="page-content" id="page-iqro">
+      <div class="page-header">
+        <h2 id="iqroTitle">📖 Iqro' 1</h2>
+        <button class="btn btn-outline btn-sm" onclick="showPage('mode-anak')"><i class="fas fa-arrow-left"></i>
+          Kembali</button>
+      </div>
+      <div
+        style="margin-bottom:14px;padding:12px 16px;background:var(--primary-ultra);border-radius:12px;font-size:13px;color:var(--text-muted)"
+        id="iqroDesc">Belajar membaca huruf hijaiyah</div>
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">📖</div> Materi Iqro
+        </div>
+        <div id="iqroContent"></div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="loadIqro(1)">Iqro 1</button>
+        <button class="btn btn-primary btn-sm" onclick="loadIqro(2)">Iqro 2</button>
+        <button class="btn btn-primary btn-sm" onclick="loadIqro(3)">Iqro 3</button>
+        <button class="btn btn-primary btn-sm" onclick="loadIqro(4)">Iqro 4</button>
+        <button class="btn btn-primary btn-sm" onclick="loadIqro(5)">Iqro 5</button>
+        <button class="btn btn-primary btn-sm" onclick="loadIqro(6)">Iqro 6</button>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: JUZ AMMA ======== -->
+    <section class="page-content" id="page-juz-amma">
+      <div class="page-header">
+        <h2>📗 Juz Amma</h2>
+        <button class="btn btn-outline btn-sm" onclick="showPage('mode-anak')"><i class="fas fa-arrow-left"></i>
+          Kembali</button>
+      </div>
+      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="juzAmmaGrid"></div>
+    </section>
+
+    <!-- ======== PAGE: DOA ANAK ======== -->
+    <section class="page-content" id="page-doa-anak">
+      <div class="page-header">
+        <h2>🤲 Doa Harian Anak</h2>
+        <button class="btn btn-outline btn-sm" onclick="showPage('mode-anak')"><i class="fas fa-arrow-left"></i>
+          Kembali</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px" id="doaAnakGrid">
+      </div>
+    </section>
+
+    <!-- ======== PAGE: QUIZ ANAK ======== -->
+    <section class="page-content" id="page-quiz-anak">
+      <div class="page-header">
+        <h2>🎯 Quiz Islam</h2>
+        <button class="btn btn-outline btn-sm" onclick="showPage('mode-anak')"><i class="fas fa-arrow-left"></i>
+          Kembali</button>
+      </div>
+      <div class="card" style="max-width:600px;margin:0 auto">
+        <div id="quizContainer"></div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: KISAH NABI ======== -->
+    <section class="page-content" id="page-kisah-nabi">
+      <div class="page-header">
+        <h2>🌙 Kisah Para Nabi</h2>
+        <button class="btn btn-outline btn-sm" onclick="showPage('mode-anak')"><i class="fas fa-arrow-left"></i>
+          Kembali</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px" id="kisahNabiGrid">
+      </div>
+    </section>
+
+    <!-- ======== PAGE: QURAN ======== -->
+    <section class="page-content" id="page-quran">
+      <div class="page-header">
+        <h2>📖 Al-Qur'an (114 Surah)</h2>
+      </div>
+      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div
+        style="margin-bottom:14px;padding:12px;background:var(--primary-ultra);color:var(--primary);font-size:13px;border-radius:8px;font-weight:700;text-align:center;">
+        Sumber Data: API equran.id (Kemenag RI) - Menampilkan Ayat Selengkapnya Tanpa Ringkasan
+      </div>
+      <div id="quranGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;">
+      </div>
+    </section>
+
+    <!-- ======== PAGE: DOA ======== -->
+    <section class="page-content" id="page-doa">
+      <div class="page-header">
+        <h2>🤲 Doa Harian</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px" id="doaGrid"></div>
+    </section>
+
+    <!-- ======== PAGE: HADITS ======== -->
+    <section class="page-content" id="page-hadits">
+      <div class="page-header">
+        <h2>📜 Hadits Pilihan</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px" id="haditsGrid">
+      </div>
+    </section>
+
+    <!-- ======== PAGE: SAHABAT ======== -->
+    <section class="page-content" id="page-sahabat">
+      <div class="page-header">
+        <h2>⭐ Sahabat Nabi SAW</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px" id="sahabatGrid">
+      </div>
+    </section>
+
+    <!-- ======== PAGE: STATISTIK ======== -->
+    <section class="page-content" id="page-statistik">
+      <div class="page-header">
+        <h2>📊 AI Statistik Jamaah</h2>
+      </div>
+      <!-- Stat Cards -->
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+        <div class="stat-card green"><span class="stat-icon">📈</span>
+          <div class="stat-value" id="statTingkat">--</div>
+          <div class="stat-label">Tingkat Kehadiran</div>
+        </div>
+        <div class="stat-card gold"><span class="stat-icon">🕌</span>
+          <div class="stat-value" id="statTerbanyak">--</div>
+          <div class="stat-label">Sholat Terbanyak</div>
+        </div>
+        <div class="stat-card blue"><span class="stat-icon">📅</span>
+          <div class="stat-value" id="statHariRamai">--</div>
+          <div class="stat-label">Hari Teramai</div>
+        </div>
+        <div class="stat-card purple"><span class="stat-icon">⬆️</span>
+          <div class="stat-value" id="statPerlu">--</div>
+          <div class="stat-label">Perlu Ditingkatkan</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📈</div> Tren 30 Hari
+          </div>
+          <div class="chart-wrap"><canvas id="chartTrend30"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">🥧</div> Distribusi per Sholat
+          </div>
+          <div class="chart-wrap"><canvas id="chartDistribusi"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📡</div> Pola per Hari
+          </div>
+          <div class="chart-wrap"><canvas id="chartPerHari"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📊</div> Tren Bulanan
+          </div>
+          <div class="chart-wrap"><canvas id="chartBulanan"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Ranking -->
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">🏆</div> Ranking Jamaah Aktif
+        </div>
+        <div id="rankingJamaahStat"></div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: PREDIKSI ======== -->
+    <section class="page-content" id="page-prediksi">
+      <div class="page-header">
+        <h2>🔮 AI Prediksi — Moving Average</h2>
+      </div>
+
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+        <div class="stat-card green"><span class="stat-icon">🔮</span>
+          <div class="stat-value" id="predBesok">--</div>
+          <div class="stat-label">Prediksi Besok</div>
+        </div>
+        <div class="stat-card gold"><span class="stat-icon">📅</span>
+          <div class="stat-value" id="predMinggu">--</div>
+          <div class="stat-label">Total Minggu Ini</div>
+        </div>
+        <div class="stat-card blue"><span class="stat-icon">🎯</span>
+          <div class="stat-value" id="predAkurasi">--</div>
+          <div class="stat-label">Akurasi Model</div>
+        </div>
+        <div class="stat-card purple"><span class="stat-icon">📆</span>
+          <div class="stat-value" id="predHariRamai">--</div>
+          <div class="stat-label">Hari Teramai</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📈</div> Aktual vs Prediksi 7 Hari
+          </div>
+          <div class="chart-wrap"><canvas id="chartPrediksi"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="icon">📊</div> Prediksi Mingguan per Hari
+          </div>
+          <div class="chart-wrap"><canvas id="chartPredBar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">
+          <div class="icon">📉</div> Moving Average (MA-7) — 21 Hari
+        </div>
+        <div class="chart-wrap-lg"><canvas id="chartMovingAverage"></canvas></div>
+        <div
+          style="margin-top:12px;padding:12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--text-muted)">
+          <strong>Metodologi:</strong> Moving Average dengan window 7 hari. Model memprediksi berdasarkan pola historis
+          + faktor hari (Jum'at: 1.35x, Sabtu: 1.1x, Minggu: 1.05x). Akurasi dihitung dengan MAE (Mean Absolute Error).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">🧠</div> AI Insights & Rekomendasi
+        </div>
+        <div id="aiInsights"></div>
+      </div>
+    </section>
+
+    <!-- ======== PAGE: ADMIN ======== -->
+    <section class="page-content" id="page-admin">
+      <div class="page-header">
+        <h2>🛡️ Admin / Superadmin Panel</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="exportAllData()"><i class="fas fa-download"></i> Export
+            Semua</button>
+          <button class="btn btn-primary btn-sm role-superadmin" onclick="backupDatabase()"><i
+              class="fas fa-cloud-upload-alt"></i> Backup DB</button>
+        </div>
+      </div>
+
+      <!-- Admin Stats -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px">
+        <div class="admin-stat-card">
+          <div style="font-size:28px;margin-bottom:6px">👥</div>
+          <div style="font-weight:900;font-size:22px" id="adminStatJamaah">--</div>
+          <div style="font-size:11px;color:var(--text-muted)">Jamaah</div>
+        </div>
+        <div class="admin-stat-card">
+          <div style="font-size:28px;margin-bottom:6px">✅</div>
+          <div style="font-weight:900;font-size:22px" id="adminStatAbsensi">--</div>
+          <div style="font-size:11px;color:var(--text-muted)">Absensi</div>
+        </div>
+        <div class="admin-stat-card">
+          <div style="font-size:28px;margin-bottom:6px">💰</div>
+          <div style="font-weight:900;font-size:22px" id="adminStatKas">--</div>
+          <div style="font-size:11px;color:var(--text-muted)">Saldo Kas</div>
+        </div>
+        <div class="admin-stat-card">
+          <div style="font-size:28px;margin-bottom:6px">🤲</div>
+          <div style="font-weight:900;font-size:22px" id="adminStatZakat">--</div>
+          <div style="font-size:11px;color:var(--text-muted)">Zakat</div>
+        </div>
+      </div>
+
+      <!-- Superadmin Special Controls -->
+      <div class="card role-superadmin" style="margin-bottom:20px;border:2px solid #ef4444"
+        id="superadminSettingsBlock">
+        <div class="card-title" style="color:#ef4444">
+          <div class="icon">👑</div> Konfigurasi Superadmin
+        </div>
+        <div class="grid-2">
+          <!-- Running Text Settings -->
+          <div>
+            <div style="font-weight:800;font-size:14px;margin-bottom:8px">Pengaturan Running Text</div>
+            <div class="form-group">
+              <textarea id="adminRunningText" class="form-textarea" style="min-height:80px"
+                placeholder="Masukkan text (pisahkan dengan | untuk jeda)"></textarea>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="saveRunningText()"><i class="fas fa-save"></i> Simpan
+              Running Text</button>
+          </div>
+
+          <!-- Zakat & Fitur Reset -->
+          <div>
+            <div style="font-weight:800;font-size:14px;margin-bottom:8px">Zakat 2026 & Reset Data</div>
+            <div class="form-group">
+              <label class="form-label">Nominal Zakat Fitrah Baznas Tangsel (Rp)</label>
+              <input type="number" id="adminZakatConfig" class="form-input" value="50000">
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="saveZakatConfig()"><i class="fas fa-save"></i> Simpan
+              Nominal Zakat</button>
+            <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-danger btn-sm" onclick="resetAcctUsers()"><i class="fas fa-users-slash"></i> Reset
+                Akun User</button>
+              <button class="btn btn-danger btn-sm" onclick="resetFactory()"><i class="fas fa-power-off"></i> Factory
+                Reset DB</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manajemen Akun -->
+      <div class="card role-superadmin" style="margin-bottom:20px" id="superadminAccountBlock">
+        <div class="card-title">
+          <div class="icon">🛡️</div> Manajemen Akun (Superadmin Only)
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <input type="email" id="newAdminEmail" class="form-input" placeholder="Email untuk Admin baru..."
+            style="flex:1;min-width:180px">
+          <input type="password" id="newAdminPass" class="form-input" placeholder="Password Admin..."
+            style="width:160px">
+          <button class="btn btn-gold btn-sm" onclick="createAdminAccount()"><i class="fas fa-user-shield"></i> Tambah
+            Admin</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminAkunTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manajemen Jamaah -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">
+          <div class="icon">👥</div> Manajemen Jamaah
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <input type="text" class="form-input" placeholder="Cari jamaah..." oninput="searchAdminJamaah(this.value)"
+            style="flex:1;min-width:180px">
+          <button class="btn btn-primary btn-sm" onclick="generateQRAdmin()"><i class="fas fa-qrcode"></i> Generate
+            QR</button>
+        </div>
+        <div id="adminQRSection"
+          style="display:none;padding:16px;background:var(--bg3);border-radius:12px;margin-bottom:14px">
+          <div class="form-group"><label class="form-label">Pilih Jamaah</label><select id="qrJamaahSelect"
+              class="form-select"></select></div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="generateQRForJamaah()"><i class="fas fa-qrcode"></i>
+              Generate</button>
+            <div id="generatedQR" style="display:flex;flex-direction:column;align-items:center;gap:4px"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>📸</th>
+                <th>Nama & Alamat</th>
+                <th>HP</th>
+                <th>ID</th>
+                <th>Kehadiran</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminJamaahTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Konten Management -->
+      <div class="card">
+        <div class="card-title">
+          <div class="icon">📚</div> Manajemen Konten Islam & Update
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+          <button class="admin-conten-tab active" data-tab="doa" onclick="loadAdminConten('doa')">🤲 Doa</button>
+          <button class="admin-conten-tab" data-tab="hadits" onclick="loadAdminConten('hadits')">📜 Hadits</button>
+          <button class="admin-conten-tab" data-tab="nabi" onclick="loadAdminConten('nabi')">🌙 Kisah Nabi</button>
+          <button class="admin-conten-tab" data-tab="sahabat" onclick="loadAdminConten('sahabat')">⭐ Sahabat</button>
+          <button class="admin-conten-tab" data-tab="quiz" onclick="loadAdminConten('quiz')">🎯 Quiz</button>
+          <button class="admin-conten-tab" data-tab="jumat" onclick="loadAdminConten('jumat')">🕌 Jadwal Jum'at</button>
+          <button class="admin-conten-tab" data-tab="kegiatan" onclick="loadAdminConten('kegiatan')">📅
+            Kegiatan</button>
+          <button class="admin-conten-tab" data-tab="pengumuman" onclick="loadAdminConten('pengumuman')">📢
+            Pengumuman</button>
+        </div>
+        <div id="adminContenBody"></div>
+      </div>
+    </section>
+
+  </main><!-- /.main-content -->
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal Scan Result -->
+  <div class="modal-overlay" id="modalScanResult">
+    <div class="modal-box" style="max-width:420px">
+      <div class="modal-header">
+        <div style="text-align:center;width:100%">
+          <div style="font-size:56px;margin-bottom:8px">✅</div>
+          <div class="modal-title">Absensi Berhasil!</div>
+        </div>
+      </div>
+      <div class="modal-body" style="text-align:center">
+        <div style="padding:20px;background:var(--primary-ultra);border-radius:16px;margin-bottom:16px">
+          <div style="font-size:22px;font-weight:900;color:var(--primary);margin-bottom:4px" id="scanResultNama">---
+          </div>
+          <div style="font-size:13px;color:var(--text-muted)" id="scanResultNomor">---</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+          <div style="padding:10px;background:var(--bg3);border-radius:10px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px">SHOLAT</div>
+            <div style="font-weight:800;font-size:13px;color:var(--primary)" id="scanResultSholat">--</div>
+          </div>
+          <div style="padding:10px;background:var(--bg3);border-radius:10px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px">WAKTU</div>
+            <div style="font-weight:800;font-size:13px" id="scanResultWaktu">--</div>
+          </div>
+          <div style="padding:10px;background:var(--bg3);border-radius:10px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px">TANGGAL</div>
+            <div style="font-weight:800;font-size:13px" id="scanResultTanggal">--</div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">
+          جَزَاكَ اللَّهُ خَيْرًا<br>Semoga Allah mencatat kehadiran Anda sebagai amal sholih. 🤲
+        </div>
+        <button class="btn btn-primary btn-full" onclick="closeModal('modalScanResult');resumeScanner()"><i
+            class="fas fa-check"></i> Selesai & Scan Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Atur Kategori Kas -->
+  <div class="modal-overlay" id="modalKasKategori">
+    <div class="modal-box" style="max-width:500px">
+      <div class="modal-header">
+        <div class="modal-title">Atur Kategori Kas</div>
+        <button class="modal-close" onclick="closeModal('modalKasKategori')"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <!-- Kategori Masuk -->
+          <div style="background:var(--bg3);padding:14px;border-radius:12px">
+            <div style="font-weight:700;margin-bottom:10px;color:#16a34a">📥 Kat. Pemasukan</div>
+            <div style="display:flex;gap:6px;margin-bottom:10px">
+              <input type="text" id="newKatMasuk" class="form-input" placeholder="Baru..."
+                style="font-size:12px;padding:8px">
+              <button class="btn btn-primary btn-sm" onclick="tambahKasKategori('masuk')"><i
+                  class="fas fa-plus"></i></button>
+            </div>
+            <div id="listKatMasuk" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto">
+            </div>
+          </div>
+          <!-- Kategori Keluar -->
+          <div style="background:var(--bg3);padding:14px;border-radius:12px">
+            <div style="font-weight:700;margin-bottom:10px;color:#dc2626">📤 Kat. Pengeluaran</div>
+            <div style="display:flex;gap:6px;margin-bottom:10px">
+              <input type="text" id="newKatKeluar" class="form-input" placeholder="Baru..."
+                style="font-size:12px;padding:8px">
+              <button class="btn-icon-red" style="background:#dc2626;color:white"
+                onclick="tambahKasKategori('keluar')"><i class="fas fa-plus"></i></button>
+            </div>
+            <div id="listKatKeluar" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto">
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:16px"><button class="btn btn-primary btn-full"
+            onclick="closeModal('modalKasKategori')">Selesai</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail (Quran, Doa, Kisah) -->
+  <div class="modal-overlay" id="modalDetail">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="detailTitle">Detail</div>
+        <button class="modal-close" onclick="closeModal('modalDetail')">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal Add Doa -->
+  <div class="modal-overlay" id="addDoaModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">➕ Tambah Doa</div><button class="modal-close"
+          onclick="closeModal('addDoaModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nama Doa *</label><input id="newDoaNama" class="form-input"
+              placeholder="Nama doa..."></div>
+          <div class="form-group"><label class="form-label">Emoji</label><input id="newDoaEmoji" class="form-input"
+              placeholder="🤲" maxlength="4"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Teks Arab *</label><textarea id="newDoaArab"
+            class="form-textarea" placeholder="بسم الله..."
+            style="font-family:'Amiri',serif;font-size:18px;direction:rtl"></textarea></div>
+        <div class="form-group"><label class="form-label">Latin</label><input id="newDoaLatin" class="form-input"
+            placeholder="Bismillah..."></div>
+        <div class="form-group"><label class="form-label">Terjemah</label><textarea id="newDoaTerjemah"
+            class="form-textarea" placeholder="Artinya..."></textarea></div>
+        <div class="form-group"><label class="form-label">Faedah</label><textarea id="newDoaFaedah"
+            class="form-textarea" placeholder="Keutamaan doa ini..."></textarea></div>
+        <button class="btn btn-primary btn-full" onclick="addDoa()"><i class="fas fa-plus"></i> Tambah Doa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Add Hadits -->
+  <div class="modal-overlay" id="addHaditsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">➕ Tambah Hadits</div><button class="modal-close"
+          onclick="closeModal('addHaditsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Tema *</label><input id="newHTema" class="form-input"
+              placeholder="Niat, Sholat..."></div>
+          <div class="form-group"><label class="form-label">Rawi/Sumber</label><input id="newHRawi" class="form-input"
+              placeholder="HR. Bukhari..."></div>
+        </div>
+        <div class="form-group"><label class="form-label">Teks Arab *</label><textarea id="newHArab"
+            class="form-textarea" style="font-family:'Amiri',serif;font-size:18px;direction:rtl"
+            placeholder="إنما..."></textarea></div>
+        <div class="form-group"><label class="form-label">Latin</label><input id="newHLatin" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Terjemah</label><textarea id="newHTerjemah"
+            class="form-textarea" placeholder="Artinya..."></textarea></div>
+        <div class="form-group"><label class="form-label">Penjelasan</label><textarea id="newHPenjelasan"
+            class="form-textarea" placeholder="Syarah hadits..."></textarea></div>
+        <button class="btn btn-primary btn-full" onclick="addHadits()"><i class="fas fa-plus"></i> Tambah
+          Hadits</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Add Kisah Nabi -->
+  <div class="modal-overlay" id="addNabiModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">➕ Tambah Kisah Nabi</div><button class="modal-close"
+          onclick="closeModal('addNabiModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nama Nabi *</label><input id="newKNama" class="form-input"
+              placeholder="Nabi Ibrahim AS"></div>
+          <div class="form-group"><label class="form-label">Emoji</label><input id="newKEmoji" class="form-input"
+              placeholder="🔥" maxlength="4"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Gelar</label><input id="newKGelar" class="form-input"
+            placeholder="Khalilullah..."></div>
+        <div class="form-group"><label class="form-label">Kisah</label><textarea id="newKKisah" class="form-textarea"
+            style="min-height:140px" placeholder="Ringkasan kisah..."></textarea></div>
+        <button class="btn btn-primary btn-full" onclick="addNabi()"><i class="fas fa-plus"></i> Tambah Kisah</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Add Sahabat -->
+  <div class="modal-overlay" id="addSahabatModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">➕ Tambah Sahabat</div><button class="modal-close"
+          onclick="closeModal('addSahabatModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nama *</label><input id="newSNama" class="form-input"
+              placeholder="Abu Bakar Ash-Shiddiq RA"></div>
+          <div class="form-group"><label class="form-label">Emoji</label><input id="newSEmoji" class="form-input"
+              placeholder="⭐" maxlength="4"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Gelar</label><input id="newSGelar" class="form-input"
+            placeholder="As-Shiddiq · Khalifah Pertama"></div>
+        <div class="form-group"><label class="form-label">Biografi</label><textarea id="newSBio" class="form-textarea"
+            style="min-height:120px" placeholder="Biografi singkat..."></textarea></div>
+        <button class="btn btn-primary btn-full" onclick="addSahabat()"><i class="fas fa-plus"></i> Tambah
+          Sahabat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Add Quiz -->
+  <div class="modal-overlay" id="addQuizModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">➕ Tambah Soal Quiz</div><button class="modal-close"
+          onclick="closeModal('addQuizModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Pertanyaan *</label><textarea id="newQQ" class="form-textarea"
+            placeholder="Pertanyaan..."></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Pilihan A *</label><input id="newQA" class="form-input">
+          </div>
+          <div class="form-group"><label class="form-label">Pilihan B *</label><input id="newQB" class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Pilihan C</label><input id="newQC" class="form-input"></div>
+          <div class="form-group"><label class="form-label">Pilihan D</label><input id="newQD" class="form-input"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Jawaban Benar (0=A, 1=B, 2=C, 3=D)</label>
+          <select id="newQJawaban" class="form-select">
+            <option value="0">A</option>
+            <option value="1">B</option>
+            <option value="2">C</option>
+            <option value="3">D</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="addQuiz()"><i class="fas fa-plus"></i> Tambah Soal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SMART AI BOT WIDGET ==================== -->
+  <button id="aiFab" class="floating-ai-btn" onclick="toggleAiChat()">
+    <i class="fas fa-user-tie"></i>
+  </button>
+
+  <div id="aiChatWindow" class="ai-chat-window">
+    <div class="ai-chat-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="ai-avatar"><i class="fas fa-user-tie" style="font-size:18px;"></i></div>
+        <div>
+          <div style="font-weight:800;font-size:14px">Rafiq AI</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.7)">Online • Asisten Islami Pintar</div>
+        </div>
+      </div>
+      <div>
+        <button class="ai-close-btn" onclick="configAiKey()" style="font-size:16px; margin-right:8px;"
+          title="Pengaturan AI"><i class="fas fa-cog"></i></button>
+        <button class="ai-close-btn" onclick="toggleAiChat()" title="Tutup"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <div id="aiChatMessages" class="ai-chat-messages">
+      <div class="ai-msg bot">
+        Assalamu'alaikum! Saya Asisten AI Masjid Istiqomah. Ada yang bisa saya bantu terkait jadwal sholat, zakat, atau
+        fitur lain di aplikasi ini? 😊
+      </div>
+    </div>
+
+    <div class="ai-chat-input-area">
+      <input type="text" id="aiChatInput" placeholder="Tanya sesuatu..." onkeypress="handleAiEnter(event)">
+      <button id="aiMicBtn" class="ai-mic-btn" onclick="toggleVoiceBot()" title="Bicara">
+        <i class="fas fa-microphone"></i>
+      </button>
+      <button class="ai-send-btn" onclick="sendAiMessage()">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toastContainer"></div>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/bot.js"></script>
+  <script>
+    // Extra helpers untuk page komunitas
+    function filterKomunitas(q) {
+      const list = q ? window.mockJamaah.filter(j => j.nama.toLowerCase().includes(q.toLowerCase())) : window.mockJamaah;
+      const el = document.getElementById('komunitasList');
+      if (!el) return;
+      document.getElementById('jumlahJamaahKom').textContent = list.length;
+      el.innerHTML = list.map(j => `
+    <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)">
+      <div class="avatar-sm">${j.nama[0]}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:13px">${j.nama}</div>
+        <div style="font-size:11px;color:var(--text-muted)">${j.nomor} · ${j.alamat || 'Serpong'}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:800;color:var(--primary)">${j.kehadiran}</div>
+        <div style="font-size:9px;color:var(--text-muted)">kehadiran</div>
+      </div>
+    </div>`).join('');
+    }
+
+    function loadKomunitas() {
+      filterKomunitas('');
+    }
+
+    // Forum post
+    const forumPosts = [];
+    function postForum() {
+      const msg = document.getElementById('forumInput')?.value?.trim();
+      if (!msg) return;
+      forumPosts.unshift({ text: msg, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), user: 'Pengurus' });
+      document.getElementById('forumInput').value = '';
+      renderForum();
+    }
+    function renderForum() {
+      const el = document.getElementById('forumList');
+      if (!el) return;
+      if (!forumPosts.length) {
+        el.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><p>Belum ada pesan</p></div>';
+        return;
+      }
+      el.innerHTML = forumPosts.map(p => `
+    <div style="padding:10px 12px;background:var(--bg3);border-radius:12px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:11px;font-weight:700;color:var(--primary)">${p.user}</span>
+        <span style="font-size:10px;color:var(--text-muted)">${p.time}</span>
+      </div>
+      <div style="font-size:13px">${p.text}</div>
+    </div>`).join('');
+    }
+
+    // Update prayer times on dashboard strip
+    function syncDashStrip() {
+      ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'].forEach(s => {
+        const k = { subuh: 'Subuh', dzuhur: 'Dzuhur', ashar: 'Ashar', maghrib: 'Maghrib', isya: 'Isya' }[s];
+        const v = prayerTimes[k] || '--:--';
+        const el = document.getElementById('dash-' + s);
+        if (el) el.textContent = v;
+        const el2 = document.getElementById('t-' + s);
+        if (el2) el2.textContent = v;
+      });
+    }
+    // Override fetchPrayer's side effect to also update dash strip
+    const origFetch = fetchPrayer;
+    // After fetchPrayer runs, sync the strip
+    const _fetchOrig = fetchPrayer;
+    window.fetchPrayer = async function () {
+      const r = await _fetchOrig();
+      syncDashStrip();
+      return r;
+    };
+
+    // Hijri widget visibility on topbar
+    window.addEventListener('load', () => {
+      const hw = document.getElementById('hijriDateBar');
+      if (hw) hw.style.display = 'block';
+    });
+  </script>
+</body>
+
+</html>
